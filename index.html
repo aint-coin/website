@@ -29,6 +29,23 @@
             <p class="mt-0"><strong><a href="https://dex.coinmarketcap.com/token/bsc/0xb705c95a4de6cb836def5abd4943bbfcb33105d8/">Aintcoin price</a></strong></p>
 
             <p><strong><a href="https://aintchain.com">Aint Crypto</a></strong> (old website)</p>
+
+            <h2 class="my-4">Quantum Resistant</h2>
+
+            <p>Every public-key primitive in the node has been replaced with post-quantum <strong><a href="https://csrc.nist.gov/pubs/fips/204/final">FIPS 204 ML-DSA</a></strong> (Dilithium), parameter set ML-DSA-87: NIST security category 5, i.e. 256+ bits of quantum security. Curve25519/Ed25519 account keys, BLS12-381 endorsements, secp256k1 Ethereum accounts and RSA are all broken by Shor's algorithm on a large quantum computer, so none of them are used anymore.</p>
+
+            <p>What was done in the node:</p>
+
+            <ul>
+                <li><strong>Account signatures</strong> are ML-DSA: the private key is a 32-byte seed, the public key is 2592 bytes and a signature 4627 bytes, so accounts and proofs grew accordingly. Addresses keep the same 26-byte base58 form and prefix, but every address value changed.</li>
+                <li><strong>The proof-of-stake VRF</strong> was reimplemented over ML-DSA instead of being dropped, so block sortition still works and the generation signature stays 32 bytes.</li>
+                <li><strong>BLS12-381 finalization endorsements</strong> became individual ML-DSA signatures verified per endorser, because ML-DSA has no signature aggregation.</li>
+                <li><strong>Primitives with no standardized post-quantum replacement were removed</strong>: the <code>rsaVerify</code>, <code>ecrecover</code>, <code>p256Verify</code>, certificate-chain and zk-SNARK (<code>groth16Verify</code> / <code>bn256Groth16Verify</code>) RIDE builtins, plus Ethereum secp256k1 transactions.</li>
+                <li><strong>Hashes stay</strong>: SHA-256, Keccak-256 and BLAKE2b-256 are symmetric and only lose a square-root factor to Grover, so 256-bit outputs keep 128-bit quantum security, and Merkle proofs are hash based.</li>
+                <li><strong>It is a hard fork</strong>: the signature scheme changes chain id, address scheme and genesis block together (node release 1.0.1), and old nodes cannot verify the new blocks.</li>
+            </ul>
+
+            <p>Full write-up and implementation notes: <strong><a href="https://github.com/aint-coin/aint">aint-coin/aint</a></strong> (<code>docs/notes/quantum-resistance.md</code>).</p>
         </div>
     </main>
     <!-- <script src="index.js"></script> -->
